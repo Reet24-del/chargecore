@@ -25,19 +25,23 @@ int ipc_exchange(int connection, const struct frame *request, struct frame *resp
     return 0;
 }
 
-static int serve(int channel, void *context, station_demo station)
+static int serve(int channel, pid_t vehicle_pid, void *context, station_demo station)
 {
     struct frame request;
     struct frame response;
 
     for (;;) {
         struct _msg_info info;
-        const int received = MsgReceive(channel, &request, sizeof(request), &info);
+        const rcvid_t received = MsgReceive(channel, &request, sizeof(request), &info);
         if (received == -1) {
             perror("MsgReceive");
             return -1;
         }
         if (received == 0) {
+            continue;
+        }
+        if (info.pid != vehicle_pid) {
+            MsgError(received, EPERM);
             continue;
         }
         if (info.msglen != (int)sizeof(request) || info.srcmsglen != (int)sizeof(request)) {
@@ -160,7 +164,7 @@ int ipc_run(void *context, station_demo station, vehicle_demo vehicle)
     }
 #ifdef __QNXNTO__
     if (pid > 0) {
-        result = serve(channel, context, station);
+        result = serve(channel, pid, context, station);
     }
     ChannelDestroy(channel);
 #else

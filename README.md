@@ -33,6 +33,8 @@ cmake --build build-qnx --parallel
 
 Build an ARM64 QEMU image with `mkqnximage --type=qemu --arch=aarch64le --hostname=chargecore --build` from an empty directory. Boot the QNX guest, copy `build-qnx/chargecore` into it, and run the executable from the guest shell.
 
+The station process needs the QNX `PROCMGR_AID_PUBLIC_CHANNEL` ability so the EV process can attach to its Neutrino channel. The station accepts requests only from the EV child process it started.
+
 Look for `QNX Neutrino MsgSend / MsgReceive / MsgReply` in the first line and `PASS: session closed; delivered 64 Wh (simulated)` at the end. Guest verification is pending.
 
 ## Upstream and license
