@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.22)
+project(ChargeCore VERSION 0.1.0 LANGUAGES C)
+
+include(CTest)
+set(CHARGECORE_TESTING "${BUILD_TESTING}")
+set(BUILD_TESTING OFF)
+set(EVEREST_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.deps/everest" CACHE PATH
+    "EVerest checkout at the revision pinned in scripts/fetch-everest.sh")
+set(CODEC_SOURCE_DIR "${EVEREST_SOURCE_DIR}/lib/everest/cbv2g")
+if(NOT EXISTS "${CODEC_SOURCE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "Run scripts/fetch-everest.sh or set EVEREST_SOURCE_DIR to the pinned checkout.")
+endif()
+add_subdirectory("${CODEC_SOURCE_DIR}" upstream-cbv2g EXCLUDE_FROM_ALL)
+
+add_executable(chargecore src/demo.c src/ipc.c)
+set_target_properties(chargecore PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+target_compile_definitions(chargecore PRIVATE _POSIX_C_SOURCE=200809L)
+if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
+    target_compile_definitions(chargecore PRIVATE _QNX_SOURCE)
+endif()
+target_compile_options(chargecore PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(chargecore PRIVATE everest::cbv2g::iso2 everest::cbv2g::tp)
+
+if(CHARGECORE_TESTING AND NOT CMAKE_CROSSCOMPILING)
+    add_test(NAME charging_session COMMAND chargecore)
+    set_tests_properties(charging_session PROPERTIES TIMEOUT 12 PASS_REGULAR_EXPRESSION "PASS: session closed; delivered 64 Wh")
+endif()
