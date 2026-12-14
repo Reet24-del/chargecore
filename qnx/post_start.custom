@@ -1,0 +1,8 @@
+# mkqnximage snippet: runs ChargeCore at the end of QNX startup and marks the output on the console.
+echo
+echo "=== ChargeCore guest run: begin ==="
+uname -a
+echo "user: `id`"
+/proc/boot/chargecore
+echo "ChargeCore exit code: $?"
+echo "=== ChargeCore guest run: end ==="

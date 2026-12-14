@@ -1,0 +1,5 @@
+# QEMU for booting the QNX 8.0 x86_64 guest with scripts/qnx-boot.sh (no QNX SDP needed).
+FROM ubuntu:22.04
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends qemu-system-x86 \
+    && rm -rf /var/lib/apt/lists/*
