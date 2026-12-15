@@ -100,6 +100,10 @@ ChargeCore exit code: 0
 ```
 
 The `uname -a` line comes from the QNX kernel, and the `Transport` line is only compiled into the QNX build.
+## Codelab
+
+[Build a request/response protocol on QNX 8.0 message passing in 30 minutes](docs/codelab-qnx-message-passing.md) walks through `src/ipc.c` step by step: `ChannelCreate()`, `ConnectAttach()`, `MsgSend()`, `MsgReceive()`/`MsgReply()`, the `_msg_info` sender check and `MsgError()`. It ends with a small service of your own, [`examples/counter.c`](examples/counter.c), on the same transport.
+
 ## Upstream and license
 
 ChargeCore is a new repository written for the QNX Global Hackathon (November 2026). It is not a fork: the upstream code is fetched at a pinned revision by `scripts/fetch-everest.sh` and built unmodified.
